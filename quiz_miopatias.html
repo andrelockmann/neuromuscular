@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Miopatias Metabólicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lora:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0D1B3E;
+  --teal: #0A7C8C;
+  --teal-light: #E1F5F7;
+  --teal-border: #5BB8C4;
+  --green: #145A32;
+  --green-light: #EAF5EE;
+  --green-border: #5BAA7A;
+  --amber: #854F0B;
+  --amber-light: #FEF3E2;
+  --amber-border: #DFA040;
+  --red: #7F1D1D;
+  --red-light: #FEF2F2;
+  --red-border: #F87171;
+  --slate: #F0F4F8;
+  --border: #DDE3EB;
+  --text: #1A2535;
+  --muted: #5D6D7E;
+  --white: #ffffff;
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; }
+body { font-family: 'Inter', sans-serif; background: var(--slate); color: var(--text); min-height: 100vh; }
+
+/* Layout */
+.shell { max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+
+/* Header */
+.topbar { background: var(--navy); padding: 16px 20px 14px; position: sticky; top: 0; z-index: 10; }
+.topbar-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.topbar-title { font-family: 'Lora', serif; font-size: 16px; color: #fff; font-weight: 500; }
+.topbar-ct { font-size: 12px; color: rgba(255,255,255,.6); }
+.pb-bg { height: 3px; background: rgba(255,255,255,.15); border-radius: 2px; }
+.pb-fill { height: 3px; background: var(--teal-border); border-radius: 2px; transition: width .4s ease; }
+
+/* Card */
+.card { background: var(--white); margin: 16px; border-radius: 14px; border: 0.5px solid var(--border); overflow: hidden; }
+.card-head { padding: 20px 20px 0; }
+.tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 12px; }
+.tag-bio { background: var(--teal-light); color: var(--teal); }
+.tag-mc  { background: var(--green-light); color: var(--green); }
+.tag-cpt { background: var(--amber-light); color: var(--amber); }
+.tag-int { background: #F0EEFE; color: #4C1D95; }
+.tag-man { background: var(--green-light); color: var(--green); }
+.q-text { font-size: 15px; line-height: 1.65; color: var(--text); padding-bottom: 16px; }
+.q-sub   { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: -8px; padding-bottom: 16px; }
+.card-body { padding: 0 20px 20px; }
+
+/* Nav */
+.nav-bar { padding: 12px 16px; display: flex; gap: 8px; flex-wrap: wrap; border-top: 0.5px solid var(--border); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; border-radius: var(--radius); cursor: pointer; border: 0.5px solid var(--border); background: var(--white); color: var(--text); padding: 10px 18px; transition: background .12s; -webkit-appearance: none; }
+.btn:hover { background: var(--slate); }
+.btn:active { transform: scale(.98); }
+.btn-pri { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn-pri:hover { background: #162850; }
+.btn-ghost { color: var(--muted); border-color: transparent; font-size: 13px; }
+.btn-ghost:hover { background: var(--slate); color: var(--text); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* Feedback box */
+.fb { border-radius: var(--radius); padding: 14px 16px; font-size: 13.5px; line-height: 1.7; border-left: 3px solid transparent; margin-top: 14px; }
+.fb p + p { margin-top: 6px; }
+.fb-ok  { background: var(--green-light); border-color: var(--green-border); }
+.fb-err { background: var(--red-light); border-color: var(--red-border); }
+.fb-head { font-weight: 500; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.fb-ok  .fb-head { color: var(--green); }
+.fb-err .fb-head { color: var(--red); }
+
+/* Sort */
+.sort-source-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.sort-pool { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.sort-item { font-size: 13.5px; line-height: 1.4; padding: 10px 14px; border-radius: var(--radius); background: var(--slate); border: 0.5px solid var(--border); cursor: pointer; transition: all .12s; user-select: none; }
+.sort-item.active { background: #EEF4FF; border-color: #93C5FD; color: #1E3A8A; }
+.sort-item.dim { opacity: .3; cursor: default; }
+.sort-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.sort-col { border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--slate); min-height: 80px; padding: 12px; transition: background .12s; }
+.sort-col.droptarget { border-color: var(--teal-border); background: var(--teal-light); }
+.sort-col-head { font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+.sort-col.mc-col .sort-col-head { color: var(--green); }
+.sort-col.r-col  .sort-col-head { color: var(--amber); }
+.sort-placed { display: flex; flex-direction: column; gap: 6px; }
+.placed-mc  { background: var(--green-light); border-color: var(--green-border); color: var(--green); cursor: default; }
+.placed-r   { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); cursor: default; }
+.placed-wrong { background: var(--red-light); border-color: var(--red-border); color: var(--red); cursor: default; }
+.placed-correct-reveal { background: var(--green-light); border-color: var(--green-border); color: var(--green); cursor: default; }
+
+/* Fill */
+.sentence { font-size: 15px; line-height: 1.9; margin-bottom: 14px; }
+.blank { display: inline-block; min-width: 110px; border-bottom: 2px solid var(--teal); padding: 0 6px 1px; font-weight: 500; color: var(--teal); text-align: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 13.5px; font-weight: 500; padding: 8px 16px; border-radius: 24px; border: 0.5px solid var(--border); background: var(--slate); color: var(--text); cursor: pointer; transition: all .12s; user-select: none; }
+.chip:hover { background: var(--white); border-color: var(--teal-border); }
+.chip.ok  { background: var(--green-light); border-color: var(--green-border); color: var(--green); cursor: default; }
+.chip.err { background: var(--red-light); border-color: var(--red-border); color: var(--red); cursor: default; }
+.chip.reveal { background: var(--green-light); border-color: var(--green-border); color: var(--green); cursor: default; }
+.chip.dim { opacity: .3; cursor: default; }
+
+/* TF */
+.tf-stmt  { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 0.5px solid var(--border); }
+.tf-stmt:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+.tf-text  { font-size: 14px; line-height: 1.65; margin-bottom: 10px; }
+.tf-btns  { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tf-btn   { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; padding: 10px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--slate); color: var(--text); cursor: pointer; transition: all .12s; text-align: center; }
+.tf-btn:hover { background: var(--white); }
+.tf-ok   { background: var(--green-light); border-color: var(--green-border); color: var(--green); cursor: default; }
+.tf-err  { background: var(--red-light); border-color: var(--red-border); color: var(--red); cursor: default; }
+.tf-dim  { opacity: .35; cursor: default; }
+.tf-fb   { margin-top: 10px; font-size: 13px; line-height: 1.6; padding: 10px 14px; border-radius: var(--radius); border-left: 3px solid transparent; }
+.tf-fb.ok  { background: var(--green-light); border-color: var(--green-border); color: #1a3a1a; }
+.tf-fb.err { background: var(--red-light);   border-color: var(--red-border);   color: #7f1d1d; }
+
+/* Seq */
+.seq-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.seq-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-radius: var(--radius); background: var(--slate); border: 0.5px solid var(--border); cursor: pointer; font-size: 13.5px; line-height: 1.45; transition: all .12s; user-select: none; }
+.seq-item:hover:not(.done) { background: var(--white); border-color: var(--teal-border); }
+.seq-item.picked { background: #EEF4FF; border-color: #93C5FD; }
+.seq-n { font-family: 'Lora', serif; font-size: 18px; font-weight: 500; color: var(--teal); min-width: 20px; line-height: 1; padding-top: 1px; }
+.seq-n.empty { color: var(--border); font-size: 22px; }
+.seq-item.done.ok  { background: var(--green-light); border-color: var(--green-border); cursor: default; }
+.seq-item.done.err { background: var(--red-light);   border-color: var(--red-border);   cursor: default; }
+.seq-item.done .seq-n { color: inherit; opacity: .7; }
+.seq-hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+/* Summary */
+.sum-shell { padding: 24px 16px 80px; }
+.sum-title { font-family: 'Lora', serif; font-size: 26px; font-weight: 500; color: var(--navy); margin-bottom: 4px; }
+.sum-sub   { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+.sum-score { background: var(--navy); border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 20px; }
+.sum-pct   { font-family: 'Lora', serif; font-size: 52px; font-weight: 500; color: #fff; line-height: 1; }
+.sum-pct-label { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 4px; }
+.sum-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.sum-card  { background: var(--white); border-radius: 12px; border: 0.5px solid var(--border); padding: 16px; text-align: center; }
+.sum-num   { font-family: 'Lora', serif; font-size: 28px; font-weight: 500; }
+.sum-lbl   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rlist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.ri { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--white); border-radius: var(--radius); border: 0.5px solid var(--border); font-size: 13.5px; }
+.rdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.rdot-ok { background: #22C55E; }
+.rdot-err { background: #EF4444; }
+.rdot-skip { background: var(--border); }
+.ri-q { font-weight: 500; flex: 1; }
+.ri-tag { font-size: 11px; color: var(--muted); }
+.ri-r { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+/* Start screen */
+.start-shell { padding: 40px 20px 80px; text-align: center; }
+.start-icon { font-size: 48px; margin-bottom: 20px; }
+.start-title { font-family: 'Lora', serif; font-size: 28px; font-weight: 500; color: var(--navy); margin-bottom: 8px; line-height: 1.2; }
+.start-sub { font-size: 15px; color: var(--muted); line-height: 1.65; margin-bottom: 32px; max-width: 320px; margin-left: auto; margin-right: auto; }
+.start-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 32px; }
+.info-list { text-align: left; background: var(--white); border-radius: 14px; border: 0.5px solid var(--border); padding: 20px; margin-bottom: 28px; }
+.info-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.info-row:last-child { margin-bottom: 0; }
+.info-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.info-text { font-size: 14px; line-height: 1.55; color: var(--text); }
+.info-text strong { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="shell" id="app"></div>
+
+<script>
+const QS = [
+  {
+    id:1, tag:'bio', tagLabel:'Bioquímica', type:'sort',
+    text:'Classifique cada situação: ela ocorre em McArdle, em CPT2, ou em ambas?',
+    sub:'Toque em uma situação e depois na coluna correta.',
+    items:[
+      {id:'a', text:'Câimbra intensa ao subir escadas correndo', answer:'mc'},
+      {id:'b', text:'Colapso após 40 min de caminhada rápida', answer:'r'},
+      {id:'c', text:'Dor muscular intensa durante uma gripe com febre', answer:'r'},
+      {id:'d', text:'Urina escura (mioglobinúria) após treino intenso', answer:'mc'},
+      {id:'e', text:'Melhora dos sintomas ao descansar 10 min e retomar devagar', answer:'mc'},
+      {id:'f', text:'Rabdomiólise com jejum prolongado, sem exercício', answer:'r'},
+    ],
+    colLeft:{label:'McArdle', key:'mc'},
+    colRight:{label:'CPT2', key:'r'},
+    fb:{ok:'Perfeito. McArdle causa sintomas em segundos de exercício intenso (via glicolítica bloqueada). CPT2 causa sintomas após exercício prolongado ou com gatilhos metabólicos (via de ácidos graxos bloqueada).', err:'Reveja: McArdle = sintomas no início do esforço intenso. CPT2 = sintomas em esforço prolongado ou gatilhos metabólicos (febre, jejum, frio, cirurgia).'}
+  },
+  {
+    id:2, tag:'bio', tagLabel:'Bioquímica', type:'fill',
+    text:'Complete a frase:',
+    sentence:'Em exercício de alta intensidade (sprint), o músculo usa principalmente ____ como combustível, porque a glicólise é mais rápida que a β-oxidação.',
+    options:['ácidos graxos','glicogênio','creatina','proteínas'],
+    answer:'glicogênio',
+    fb:{ok:'Correto. A glicólise anaeróbia (que usa glicogênio) é muito mais rápida que a β-oxidação. Por isso, defeitos na glicogenólise como McArdle causam sintomas em segundos de esforço intenso.', err:'O correto é glicogênio. Em alta intensidade, a demanda de ATP é rápida demais para a β-oxidação. A glicólise (glicogênio) supre essa demanda instantaneamente — é a via que falha em McArdle.'}
+  },
+  {
+    id:3, tag:'mc', tagLabel:'McArdle', type:'tf',
+    text:'Verdadeiro ou falso? Responda cada afirmação.',
+    statements:[
+      {txt:'Em McArdle, o músculo não consegue quebrar glicogênio porque falta a enzima miofosforilase.', answer:true, fb:'Verdadeiro. O gene PYGM codifica a miofosforilase — a enzima que libera glicose do glicogênio no músculo. Sem ela, o glicogênio acumula e a glicólise fica sem substrato.'},
+      {txt:'O "segundo fôlego" em McArdle ocorre porque o fígado libera glicose extra para o músculo.', answer:false, fb:'Falso. O segundo fôlego ocorre porque o músculo passa a usar ácidos graxos circulantes e glicose plasmática como combustível alternativo, após ~10 minutos de exercício leve. O fígado não é o mecanismo principal.'},
+      {txt:'Sacarose oral antes do exercício melhora os sintomas em McArdle.', answer:true, fb:'Verdadeiro. A via glicolítica a partir de glicose exógena está intacta em McArdle. A sacarose fornece glicose que entra diretamente na glicólise, contornando a miofosforilase defeituosa. Dose: 37g (≈250 mL de suco) 5–10 min antes.'},
+    ]
+  },
+  {
+    id:4, tag:'mc', tagLabel:'McArdle', type:'seq',
+    text:'Ordene as etapas do "segundo fôlego".',
+    sub:'Toque nas etapas na ordem correta (da 1ª para a última).',
+    steps:[
+      'Músculo tenta usar glicogênio → falha → câimbra intensa',
+      'Paciente reduz o ritmo ou para brevemente (~10 min)',
+      'Ácidos graxos e glicose plasmática são mobilizados',
+      'Frequência cardíaca começa a cair, esforço percebido diminui',
+      'Paciente retoma o exercício sem dor — segundo fôlego',
+    ],
+    correct:[0,1,2,3,4],
+    fb:{ok:'Perfeito! Você compreendeu a sequência: bloqueio → crise → repouso → combustível alternativo → recuperação. Esse fenômeno é patognomônico de McArdle.', err:'A sequência correta: (1) bloqueio do glicogênio → câimbra; (2) redução do ritmo; (3) mobilização de FFA e glicose plasmática; (4) FC cai; (5) retomada sem dor.'}
+  },
+  {
+    id:5, tag:'cpt', tagLabel:'CPT2', type:'tf',
+    text:'Verdadeiro ou falso?',
+    statements:[
+      {txt:'A CPT2 está na membrana interna da mitocôndria e permite que ácidos graxos de cadeia longa entrem na β-oxidação.', answer:true, fb:'Verdadeiro. A CPT2 reconverte acilcarnitina em acil-CoA dentro da matriz mitocondrial — etapa essencial para que ácidos graxos de cadeia longa sejam oxidados. Sem ela, ficam presos como acilcarnitinas.'},
+      {txt:'Um paciente com CPT2 tem câimbras logo ao início de um sprint de 30 segundos.', answer:false, fb:'Falso. Sprints usam a glicólise anaeróbia (glicogênio), não ácidos graxos. A CPT2 só é necessária quando o exercício é prolongado e os FFA se tornam o substrato principal — geralmente após 20–30 min.'},
+      {txt:'Febre sem exercício pode desencadear rabdomiólise em CPT2.', answer:true, fb:'Verdadeiro. Febre aumenta o catabolismo e a demanda de ácidos graxos como energia. Sem CPT2 funcional, esses FFA não entram na β-oxidação → déficit energético → rabdomiólise, mesmo sem esforço físico.'},
+    ]
+  },
+  {
+    id:6, tag:'cpt', tagLabel:'CPT2', type:'sort',
+    text:'Classifique cada gatilho: precipita crise em CPT2 ou não é específico de CPT2?',
+    sub:'Toque no gatilho e depois na coluna correta.',
+    items:[
+      {id:'a', text:'Cirurgia eletiva com jejum pré-operatório prolongado', answer:'mc'},
+      {id:'b', text:'Sprint de 20 segundos', answer:'r'},
+      {id:'c', text:'Exposição ao frio por várias horas', answer:'mc'},
+      {id:'d', text:'Jejum prolongado (>12 horas)', answer:'mc'},
+      {id:'e', text:'Caminhada de 5 minutos', answer:'r'},
+      {id:'f', text:'Infecção viral com febre alta', answer:'mc'},
+    ],
+    colLeft:{label:'Gatilho de CPT2', key:'mc'},
+    colRight:{label:'Não específico', key:'r'},
+    fb:{ok:'Correto! Os 3 F\'s clássicos: Fasting (jejum), Fever (febre), Freezing (frio). E o 4º frequentemente esquecido: cirurgia (jejum pré-op + estresse catabólico). Todos aumentam a dependência de ácidos graxos em uma via comprometida.', err:'Os gatilhos de CPT2 são os 3 F\'s: Fasting (jejum), Fever (febre), Freezing (frio) — mais cirurgia como 4º gatilho. Sprints e caminhadas curtas não precipitam crise porque dependem da glicólise, não de ácidos graxos.'}
+  },
+  {
+    id:7, tag:'int', tagLabel:'Integração', type:'fill',
+    text:'Complete a frase:',
+    sentence:'No teste de exercício não-isquêmico do antebraço (NIFT), em McArdle o lactato ____ após o esforço, porque a via glicolítica está bloqueada.',
+    options:['sobe muito','não sobe','oscila','normaliza rápido'],
+    answer:'não sobe',
+    fb:{ok:'Correto. O NIFT testa a glicólise anaeróbia. Em McArdle, sem miofosforilase, não há glicogenólise → sem substrato para a glicólise → sem lactato. A amônia sobe normalmente (prova que o esforço foi adequado). Em CPT2, o NIFT é normal — a glicólise está intacta.', err:'A resposta correta é "não sobe". Sem miofosforilase, não há glicogenólise → sem substrato para a glicólise → sem produção de lactato. Isso confirma o diagnóstico de McArdle no NIFT.'}
+  },
+  {
+    id:8, tag:'int', tagLabel:'Integração', type:'sort',
+    text:'Associe cada conduta à doença correta.',
+    sub:'Toque na conduta e depois na coluna.',
+    items:[
+      {id:'a', text:'Sacarose oral antes de atividades intensas', answer:'mc'},
+      {id:'b', text:'Dieta pobre em gordura (<30% das calorias)', answer:'r'},
+      {id:'c', text:'Avisar a equipe cirúrgica antes de qualquer cirurgia', answer:'r'},
+      {id:'d', text:'Treinamento aeróbico progressivo melhora a doença', answer:'mc'},
+      {id:'e', text:'Exercitar sempre no estado alimentado, nunca em jejum', answer:'r'},
+      {id:'f', text:'Creatina em baixa dose (0,1 g/kg/dia) — NÃO aumentar', answer:'mc'},
+    ],
+    colLeft:{label:'McArdle', key:'mc'},
+    colRight:{label:'CPT2', key:'r'},
+    fb:{ok:'Perfeito! A lógica é: fornecer o substrato da via intacta e evitar sobrecarregar a via defeituosa. Em McArdle: glicose. Em CPT2: carboidratos (reduzem dependência de FFA).', err:'Reveja: McArdle beneficia de glicose exógena (sacarose), treinamento aeróbico e creatina em dose baixa. CPT2 beneficia de dieta pobre em gordura, carboidratos antes/durante exercício e atenção perioperatória.'}
+  },
+  {
+    id:9, tag:'man', tagLabel:'Manejo', type:'tf',
+    text:'Verdadeiro ou falso?',
+    statements:[
+      {txt:'Pacientes com McArdle devem evitar exercício físico para não provocar rabdomiólise.', answer:false, fb:'Falso. Exercício aeróbico progressivo é a principal intervenção terapêutica em McArdle. Aumenta a capacidade oxidativa e eleva o limiar para rabdomiólise. O instinto de "poupar" é equivocado — o que se evita é exercitar durante doenças febris.'},
+      {txt:'Em CPT2, carboidratos antes e durante o exercício reduzem a probabilidade de crise.', answer:true, fb:'Verdadeiro. Carboidratos fornecem glicose como combustível alternativo, reduzindo a dependência de FFA durante o exercício. A dieta rica em carboidratos e pobre em gordura é a principal intervenção em CPT2.'},
+      {txt:'Em McArdle, dose alta de creatina (0,3 g/kg/dia) é mais eficaz que dose baixa.', answer:false, fb:'Falso — e importante lembrar. Dose baixa (0,1 g/kg/dia) mostrou benefício bioenergético em McArdle. Dose alta (~0,3 g/kg/dia) piora os sintomas. Nunca ultrapassar a dose baixa.'},
+    ]
+  },
+  {
+    id:10, tag:'int', tagLabel:'Integração', type:'fill',
+    text:'Complete a frase:',
+    sentence:'Em CPT2, a rabdomiólise pode ocorrer ____ exercício físico, quando desencadeada por febre, jejum ou frio.',
+    options:['somente com','independentemente de','apenas após','sempre antes de'],
+    answer:'independentemente de',
+    fb:{ok:'Correto. Essa é a distinção mais importante na prática: em CPT2, os gatilhos metabólicos (febre, jejum, frio, cirurgia) podem causar rabdomiólise sem qualquer esforço físico. Isso não ocorre em McArdle.', err:'A resposta correta é "independentemente de". Em CPT2, febre, jejum ou frio podem causar rabdomiólise sem exercício — o músculo entra em déficit energético pela demanda aumentada de FFA que não consegue oxidar.'}
+  },
+];
+
+const state = {
+  cur: 0,
+  screen: 'start',
+  results: Array(QS.length).fill(null),
+  sortSel: null,
+  sortPlaced: {},
+  seqOrder: [],
+};
+
+const app = document.getElementById('app');
+
+function render() {
+  if (state.screen === 'start') { renderStart(); return; }
+  if (state.screen === 'summary') { renderSummary(); return; }
+  renderQuestion();
+}
+
+// ── Start ──────────────────────────────────────────────────────────
+function renderStart() {
+  app.innerHTML = `
+    <div class="topbar"><div class="topbar-row"><span class="topbar-title">Miopatias Metabólicas</span></div><div class="pb-bg"><div class="pb-fill" style="width:0%"></div></div></div>
+    <div class="start-shell">
+      <div class="start-icon">🧬</div>
+      <h1 class="start-title">McArdle e CPT2</h1>
+      <p class="start-sub">Quiz interativo para o seu primeiro contato com miopatias metabólicas. Sem digitação — só toques.</p>
+      <div class="info-list">
+        <div class="info-row"><span class="info-icon">🎯</span><span class="info-text"><strong>10 questões</strong> com formatos variados</span></div>
+        <div class="info-row"><span class="info-icon">⚡</span><span class="info-text"><strong>Feedback imediato</strong> em cada resposta</span></div>
+        <div class="info-row"><span class="info-icon">📱</span><span class="info-text"><strong>Sem digitação</strong> — arraste, toque ou selecione</span></div>
+        <div class="info-row"><span class="info-icon">🔄</span><span class="info-text"><strong>Pode refazer</strong> quantas vezes quiser</span></div>
+      </div>
+      <button class="btn btn-pri" style="width:100%;padding:14px;font-size:16px" onclick="startQuiz()">Começar →</button>
+    </div>`;
+}
+window.startQuiz = function() { state.screen = 'quiz'; render(); };
+
+// ── Question router ────────────────────────────────────────────────
+function renderQuestion() {
+  const q = QS[state.cur];
+  const pct = ((state.cur + 1) / QS.length * 100).toFixed(1);
+  let inner = '';
+  if (q.type === 'sort') inner = renderSort(q);
+  else if (q.type === 'fill') inner = renderFill(q);
+  else if (q.type === 'tf')   inner = renderTF(q);
+  else if (q.type === 'seq')  inner = renderSeq(q);
+  const done = isQDone(q);
+  const navHtml = `<div class="nav-bar">
+    ${done && state.cur < QS.length-1 ? `<button class="btn btn-pri" onclick="goNext()">Próxima →</button>` : ''}
+    ${done && state.cur === QS.length-1 ? `<button class="btn btn-pri" onclick="showSum()">Ver resultado →</button>` : ''}
+    ${!done && state.cur > 0 ? `<button class="btn btn-ghost" onclick="goPrev()">← Anterior</button>` : ''}
+    ${!done ? `<button class="btn btn-ghost" onclick="skipQ()">Pular →</button>` : ''}
+  </div>`;
+  app.innerHTML = `
+    <div class="topbar">
+      <div class="topbar-row"><span class="topbar-title">Miopatias Metabólicas</span><span class="topbar-ct">${state.cur+1} / ${QS.length}</span></div>
+      <div class="pb-bg"><div class="pb-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="tag tag-${q.tag}">${q.tagLabel}</span>
+        <p class="q-text">${q.text}</p>
+        ${q.sub ? `<p class="q-sub">${q.sub}</p>` : ''}
+      </div>
+      <div class="card-body">${inner}</div>
+      ${navHtml}
+    </div>`;
+}
+
+function isQDone(q) {
+  const r = state.results[state.cur];
+  if (!r || r === 'skip') return r === 'skip';
+  if (q.type === 'tf') return Object.keys(r.state||{}).length === q.statements.length;
+  return r.done === true;
+}
+
+// ── Sort ───────────────────────────────────────────────────────────
+function renderSort(q) {
+  const r = state.results[state.cur];
+  const done = r && r.done;
+  const placed = (r && r.placed) ? r.placed : (state.sortPlaced || {});
+  const unplaced = q.items.filter(it => !placed[it.id]);
+  const leftItems = q.items.filter(it => placed[it.id] === 'mc');
+  const rightItems = q.items.filter(it => placed[it.id] === 'r');
+
+  const srcHtml = unplaced.length > 0 ? `
+    <p class="sort-source-label">Toque para selecionar:</p>
+    <div class="sort-pool">
+      ${unplaced.map(it => {
+        const isSel = !done && state.sortSel === it.id;
+        return `<div class="sort-item${isSel?' active':''}" onclick="sortSelect('${it.id}')">${it.text}</div>`;
+      }).join('')}
+    </div>` : '';
+
+  function placedItem(it) {
+    if (!done) return `<div class="sort-item placed-${placed[it.id] === 'mc' ? 'mc' : 'r'}" style="font-size:13px">${it.text}</div>`;
+    const correct = placed[it.id] === it.answer;
+    const cls = correct ? (placed[it.id]==='mc'?'placed-mc':'placed-r') : 'placed-wrong';
+    return `<div class="sort-item ${cls}" style="font-size:13px">${it.text}${!correct?` <span style="opacity:.6;font-size:11px">(deveria ser ${it.answer==='mc'?q.colLeft.label:q.colRight.label})</span>`:''}</div>`;
+  }
+
+  const fbHtml = done ? `<div class="fb ${r.correct?'fb-ok':'fb-err'}">
+    <div class="fb-head">${r.correct?'✓ Tudo certo!':'Veja as correções acima.'}</div>
+    <p>${r.correct ? q.fb.ok : q.fb.err}</p>
+  </div>` : '';
+
+  const allPlaced = unplaced.length === 0 && !done;
+
+  return `
+    ${srcHtml}
+    <div class="sort-cols">
+      <div class="sort-col mc-col${!done&&state.sortSel?' droptarget':''}" onclick="sortDrop('mc')">
+        <div class="sort-col-head">${q.colLeft.label}</div>
+        <div class="sort-placed">${leftItems.map(it=>placedItem(it)).join('')}</div>
+      </div>
+      <div class="sort-col r-col${!done&&state.sortSel?' droptarget':''}" onclick="sortDrop('r')">
+        <div class="sort-col-head">${q.colRight.label}</div>
+        <div class="sort-placed">${rightItems.map(it=>placedItem(it)).join('')}</div>
+      </div>
+    </div>
+    ${allPlaced ? `<button class="btn btn-pri" onclick="checkSort()" style="width:100%;margin-bottom:8px">Confirmar</button>` : ''}
+    ${!done&&!allPlaced&&unplaced.length>0 ? `<p style="font-size:12px;color:var(--muted);margin-bottom:4px">Classifique todos os ${q.items.length} itens para confirmar (${Object.keys(placed).length}/${q.items.length})</p>` : ''}
+    ${fbHtml}`;
+}
+
+window.sortSelect = function(id) {
+  if (isQDone(QS[state.cur])) return;
+  state.sortSel = state.sortSel === id ? null : id;
+  renderQuestion();
+};
+window.sortDrop = function(col) {
+  if (!state.sortSel || isQDone(QS[state.cur])) return;
+  state.sortPlaced[state.sortSel] = col;
+  state.sortSel = null;
+  const q = QS[state.cur];
+  if (Object.keys(state.sortPlaced).length === q.items.length) renderQuestion();
+  else renderQuestion();
+};
+window.checkSort = function() {
+  const q = QS[state.cur];
+  const placed = {...state.sortPlaced};
+  let correct = true;
+  q.items.forEach(it => { if (placed[it.id] !== it.answer) correct = false; });
+  state.results[state.cur] = {done:true, placed, correct};
+  state.sortPlaced = {};
+  state.sortSel = null;
+  renderQuestion();
+};
+
+// ── Fill ───────────────────────────────────────────────────────────
+function renderFill(q) {
+  const r = state.results[state.cur];
+  const done = r && r.done;
+  const sel = done ? r.sel : null;
+  const parts = q.sentence.split('____');
+  const blankText = sel ? `<span class="blank">${sel}</span>` : `<span class="blank"></span>`;
+  const sentHtml = parts[0] + blankText + (parts[1]||'');
+  const chipsHtml = q.options.map(o => {
+    let cls = 'chip';
+    if (done) {
+      if (o === sel) cls += r.correct ? ' ok' : ' err';
+      else if (o === q.answer && !r.correct) cls += ' reveal';
+      else cls += ' dim';
+    }
+    return `<span class="${cls}" onclick="${done?'':'pickChip(\''+o+'\')'}">${o}</span>`;
+  }).join('');
+  const fbHtml = done ? `<div class="fb ${r.correct?'fb-ok':'fb-err'}">
+    <div class="fb-head">${r.correct?'✓ Correto!':'Resposta incorreta.'}</div>
+    <p>${r.correct ? q.fb.ok : q.fb.err}</p>
+  </div>` : '';
+  return `<p class="sentence">${sentHtml}</p><div class="chips">${chipsHtml}</div>${fbHtml}`;
+}
+window.pickChip = function(val) {
+  const q = QS[state.cur];
+  if (isQDone(q)) return;
+  state.results[state.cur] = {done:true, sel:val, correct:val===q.answer};
+  renderQuestion();
+};
+
+// ── TF ─────────────────────────────────────────────────────────────
+function renderTF(q) {
+  const r = state.results[state.cur] || {state:{}};
+  const stHtml = q.statements.map((st, i) => {
+    const picked = r.state[i];
+    const isDone = picked !== undefined;
+    const tCls = isDone ? (picked===true ? (st.answer?'tf-ok':'tf-err') : 'tf-dim') : '';
+    const fCls = isDone ? (picked===false ? (!st.answer?'tf-ok':'tf-err') : 'tf-dim') : '';
+    const fbHtml = isDone ? `<div class="tf-fb ${picked===st.answer?'ok':'err'}">${st.fb}</div>` : '';
+    return `<div class="tf-stmt">
+      <p class="tf-text">${st.txt}</p>
+      <div class="tf-btns">
+        <button class="tf-btn ${tCls}" onclick="pickTF(${i},true)" ${isDone?'disabled':''}>Verdadeiro</button>
+        <button class="tf-btn ${fCls}" onclick="pickTF(${i},false)" ${isDone?'disabled':''}>Falso</button>
+      </div>
+      ${fbHtml}
+    </div>`;
+  }).join('');
+  return stHtml;
+}
+window.pickTF = function(idx, val) {
+  const q = QS[state.cur];
+  if (!state.results[state.cur]) state.results[state.cur] = {state:{}};
+  if (state.results[state.cur].state[idx] !== undefined) return;
+  state.results[state.cur].state[idx] = val;
+  renderQuestion();
+};
+
+// ── Seq ─────────────────────────────────────────────────────────────
+function renderSeq(q) {
+  const r = state.results[state.cur];
+  const done = r && r.done;
+  const order = done ? r.order : state.seqOrder;
+  const allPicked = order.length === q.steps.length;
+  const stHtml = q.steps.map((st, i) => {
+    const pos = order.indexOf(i);
+    const isPicked = !done && pos >= 0;
+    let cls = 'seq-item';
+    if (isPicked) cls += ' picked';
+    if (done) {
+      cls += ' done';
+      cls += (r.correct || r.order[q.correct.indexOf(i)] === i) ? ' ok' : ' err';
+    }
+    const num = isPicked ? (pos+1) : (done ? (r.order.indexOf(i)+1) : '');
+    return `<div class="${cls}" onclick="${done?'':'clickSeq('+i+')'}">
+      <span class="seq-n${num?'':' empty'}">${num||'·'}</span>
+      <span>${st}</span>
+    </div>`;
+  }).join('');
+  const fbHtml = done ? `<div class="fb ${r.correct?'fb-ok':'fb-err'}">
+    <div class="fb-head">${r.correct?'✓ Sequência correta!':'Sequência incorreta.'}</div>
+    <p>${r.correct ? q.fb.ok : q.fb.err}</p>
+  </div>` : '';
+  return `
+    <p class="seq-hint">Toque nas etapas na ordem correta (${order.length}/${q.steps.length} selecionados)</p>
+    <div class="seq-list">${stHtml}</div>
+    ${allPicked&&!done ? `<div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn btn-pri" onclick="checkSeq()" style="flex:1">Confirmar ordem</button>
+      <button class="btn" onclick="resetSeq()">Limpar</button>
+    </div>` : ''}
+    ${fbHtml}`;
+}
+window.clickSeq = function(idx) {
+  if (isQDone(QS[state.cur])) return;
+  const pos = state.seqOrder.indexOf(idx);
+  if (pos >= 0) state.seqOrder.splice(pos, 1);
+  else state.seqOrder.push(idx);
+  renderQuestion();
+};
+window.resetSeq = function() { state.seqOrder = []; renderQuestion(); };
+window.checkSeq = function() {
+  const q = QS[state.cur];
+  const order = [...state.seqOrder];
+  let correct = true;
+  order.forEach((v, i) => { if (v !== q.correct[i]) correct = false; });
+  state.results[state.cur] = {done:true, order, correct};
+  state.seqOrder = [];
+  renderQuestion();
+};
+
+// ── Nav ─────────────────────────────────────────────────────────────
+window.goNext = function() {
+  state.cur++;
+  state.sortSel = null; state.sortPlaced = {}; state.seqOrder = [];
+  render();
+};
+window.goPrev = function() {
+  state.cur--;
+  state.sortSel = null; state.sortPlaced = {}; state.seqOrder = [];
+  render();
+};
+window.skipQ = function() {
+  state.results[state.cur] = 'skip';
+  window.goNext();
+};
+window.showSum = function() { state.screen = 'summary'; render(); };
+
+// ── Summary ─────────────────────────────────────────────────────────
+function renderSummary() {
+  let ok = 0, err = 0, skip = 0;
+  state.results.forEach((r, i) => {
+    if (!r || r === 'skip') { skip++; return; }
+    const q = QS[i];
+    let correct = false;
+    if (q.type === 'tf') {
+      correct = q.statements.every((st, j) => r.state && r.state[j] === st.answer);
+    } else { correct = r.correct; }
+    if (correct) ok++; else err++;
+  });
+  const total = ok + err;
+  const pct = total > 0 ? Math.round(ok / total * 100) : 0;
+  const emoji = pct >= 80 ? '🏆' : pct >= 60 ? '💪' : '📖';
+  const msg = pct >= 80 ? 'Excelente domínio do conteúdo!' : pct >= 60 ? 'Bom começo — reveja os erros.' : 'Vale reler os artigos e tentar de novo.';
+  const listHtml = QS.map((q, i) => {
+    const r = state.results[i];
+    let dotCls = 'rdot-skip', lbl = 'pulada';
+    if (r && r !== 'skip') {
+      let correct = false;
+      if (q.type === 'tf') correct = q.statements.every((st,j) => r.state && r.state[j] === st.answer);
+      else correct = r.correct;
+      dotCls = correct ? 'rdot-ok' : 'rdot-err';
+      lbl = correct ? 'correto' : 'incorreto';
+    }
+    return `<div class="ri">
+      <span class="rdot ${dotCls}"></span>
+      <span class="ri-q">Q${i+1}</span>
+      <span class="ri-tag">${q.tagLabel}</span>
+      <span class="ri-r">${lbl}</span>
+    </div>`;
+  }).join('');
+  app.innerHTML = `
+    <div class="topbar"><div class="topbar-row"><span class="topbar-title">Resultado</span></div><div class="pb-bg"><div class="pb-fill" style="width:100%"></div></div></div>
+    <div class="sum-shell">
+      <div class="sum-title">${emoji} ${msg}</div>
+      <p class="sum-sub">McArdle e CPT2 — quiz interativo</p>
+      <div class="sum-score"><div class="sum-pct">${pct}%</div><div class="sum-pct-label">de aproveitamento (${ok} de ${total} corretas)</div></div>
+      <div class="sum-grid">
+        <div class="sum-card"><div class="sum-num" style="color:#22C55E">${ok}</div><div class="sum-lbl">corretas</div></div>
+        <div class="sum-card"><div class="sum-num" style="color:#EF4444">${err}</div><div class="sum-lbl">incorretas</div></div>
+      </div>
+      <div class="rlist">${listHtml}</div>
+      <button class="btn btn-pri" style="width:100%;padding:14px;font-size:16px" onclick="restart()">Refazer quiz</button>
+    </div>`;
+}
+window.restart = function() {
+  state.cur = 0; state.screen = 'quiz';
+  state.results = Array(QS.length).fill(null);
+  state.sortSel = null; state.sortPlaced = {}; state.seqOrder = [];
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
